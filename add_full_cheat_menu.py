@@ -3,7 +3,7 @@
 Asphalt: Urban GT 2 (Nokia N-Gage, preview 2.0.157) - Full cheat menu
 by RazvanG - https://github.com/razvang-dev
 
-Adds the game's hidden debug options to CHEATS in the pause menu.
+Adds CHEATS to the pause menu, with all of the game's hidden cheats and debug options.
 Needs Python 3.8 or newer and your own dump of the preview. Nothing else to install.
 
   python add_full_cheat_menu.py DUMP [-o OUTPUT.zip]
@@ -14,18 +14,24 @@ The retail game (2.0.194) cannot be patched. It has its own cheat code, see READ
 import argparse,hashlib,os,struct,sys,zipfile
 
 APP='system/apps/6rbc/6rbc.app'
-CLEAN='2e618ed2e56221884e34317d5ff9bf7c51073d51f7e1b5d76c89df947ff991d7'
-RESULT='dd0efd48cb3de2c8e98e410ecbe64b43156db3c195c1c8a26d34735ddc07bb8f'
+CLEAN='aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3'
+RESULT='29a3cab18808f6c8afcea99fd64c1f72b9171d2cb585039d2e765ffea17ed1d3'
 RETAIL='ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6'
-BASE=0x10000000;CODE=0x7c;NOP=0xe1a00000
+BASE=0x10000000;CODE=0x7c
 PATCHES=[  # address, original instruction, new instruction
-    (0x100ac4c0, 0xe5980304, 0xea02d43a),  # add the new entries
+    (0x100adea0, 0xeb007ed2, 0xeb02ce0e),  # pause menu: add CHEATS before Exit game
+    (0x100ac4c0, 0xe5980304, 0xea02d43a),  # cheat menu: add the new entries
     (0x100eadd8, 0xe59c1164, 0xeb01da39),  # text for Freeze Opponents
 ]
-SWITCHES=[ # address, original instruction. An earlier research copy had these three removed
-    (0x10099538, 0x0a000048),  # FPS counter
-    (0x100a2a50, 0x0a000046),  # AI errors, top view
-    (0x100a3468, 0x0a000021),  # AI errors, list
+RESEARCH=[ # address, original instruction, instruction in RazvanG's earlier research copy
+    (0x100adea0, 0xeb007ed2, 0xebfdd59a),  # CHEATS
+    (0x10023510, 0xe92d4070, 0xe92d4007),  # CHEATS
+    (0x10023514, 0xe1a06000, 0xeb02df44),  # CHEATS
+    (0x10023518, 0xe3a00034, 0xe8bd4007),  # CHEATS
+    (0x1002351c, 0xeb0110d0, 0xea02a933),  # CHEATS
+    (0x10099538, 0x0a000048, 0xe1a00000),  # FPS
+    (0x100a2a50, 0x0a000046, 0xe1a00000),  # AI errors
+    (0x100a3468, 0x0a000021, 0xe1a00000),  # AI errors
 ]
 NEW=bytes.fromhex('''
 f0412de928d04de28f71fdeb0010a0e338e1fdeb0070a0e10040a0e3e0608fe20460d6e7ff0056e33100000a0e0056e30400
@@ -34,7 +40,7 @@ f0412de928d04de28f71fdeb0010a0e338e1fdeb0070a0e10040a0e3e0608fe20460d6e7ff0056e3
 a0e39d21fbeb0050a0e118009de5000050e3a018fc1b00c395e50500a0e108108de20020a0e30130a0e340c09ce50fe0a0e1
 1cff2fe1006085e50630a0e3883285e51c3098e57c3285e508009de5000050e39018fc1b014084e2c9ffffea28d08de2f041
 bde8040398e5832bfdea01030405060708090a0b0eff0000000000108fe21eff2fe1465245455a45204f50504f4e454e5453
-00000000
+0000000007402de9d0e6fdeb0740bde8bfb0fdea
 ''')
 
 def get(d,a):return struct.unpack_from('<I',d,CODE+a-BASE)[0]
@@ -49,8 +55,8 @@ def patch(data):
     if digest==RETAIL:sys.exit('This is the retail game. It cannot be patched, but it has its own cheats:\nin the main menu, or paused in a race, press 2 2 3 3 6 3 4.')
     d=bytearray(data)
     if len(d)<0x160000:sys.exit('6rbc.app is not the one from preview 2.0.157.')
-    for a,v in SWITCHES:
-        if get(d,a)==NOP:put(d,a,v)
+    for a,old,research in RESEARCH:             # the research copy: back to the original first
+        if get(d,a)==research:put(d,a,old)
     checksum(d)
     if hashlib.sha256(d).hexdigest()!=CLEAN:sys.exit('6rbc.app is not the one from preview 2.0.157, or it is modified.')
     for a,old,new in PATCHES:
@@ -176,3 +182,8 @@ if __name__=='__main__':main()
 #  adr r1, freeze
 #  bx lr
 # freeze: .asciz "FREEZE OPPONENTS"
+# pause_menu:                   @ called instead of the routine that adds Exit game
+#  push {r0, r1, r2, lr}
+#  bl #0x100db22c               @ add CHEATS
+#  pop {r0, r1, r2, lr}
+#  b #0x100cd9f0                @ add Exit game

@@ -5,7 +5,7 @@
 Asphalt 2 for the N-Gage has cheats and debug options that were never announced. This repository has two things:
 
 - **Retail 2.0.194:** the key code that opens the hidden cheat menu. The game stays untouched.
-- **Preview 2.0.157:** a patch that adds all the debug options to the cheat menu.
+- **Preview 2.0.157:** a patch that puts the hidden cheat menu into the pause menu, with all the debug options.
 
 ![Retail main menu with CHEATS, and the full menu in the preview](docs/preview.png)
 
@@ -55,9 +55,9 @@ In both, left and right choose a cheat and 5 uses it.
 
 ## Full menu in the preview
 
-The preview shows CHEATS in the pause menu without a code. With the patch it has 15 entries in a race:
+The original preview does not show CHEATS, and no key code was found in it. The patch adds CHEATS to the pause menu, with 15 entries in a race. The menu itself and four of its entries were already in the program. The patch adds the other 11 to it:
 
-| Entry | Type | Added by the patch | What it does |
+| Entry | Type | New in the menu | What it does |
 |---|---|---|---|
 | Win Race | action | | Ends the race, you finish 1st |
 | Unlock Championships | action | | Unlocks the championships |
@@ -77,7 +77,12 @@ The preview shows CHEATS in the pause menu without a code. With the patch it has
 
 The readouts and other switches are off when the game starts.
 
-The preview is a demo. It says DEMO VERSION on the screen and does not have everything the retail game has.
+The preview is a demo and contains much less than the retail game. The cheats cannot add what is not there:
+
+| | Preview | Retail |
+|---|---|---|
+| Tracks, each also in reverse | 5 | 15 |
+| Vehicle settings files, including police | 29 | 60 |
 
 ## Installing the patch
 
@@ -96,7 +101,12 @@ You need [Python](https://www.python.org/downloads/) 3.8 or newer and your own d
 
 The script checks the game first and stops if it is another version. Your dump is only read, never changed.
 
-If the preview does not start in the emulator, enter the MMC ID from the name of the dump as the card ID. The tests were done that way.
+### If the emulator says "incomplete ECP file set"
+
+Project ITERUM v0.51.1 shows this for every dump of this preview, patched or not. The dump is fine: the preview comes with one ECP file, `cwp.dat`, and the emulator expects four. Do not delete `cwp.dat`, the game does not start without it.
+
+- **Windows and Linux:** choose **Card > Enter or read MMC ID** and enter the MMC ID from the name of your dump.
+- **Android:** version 0.51.1 has no setting for this, so the preview does not start there.
 
 The finished zip contains the full game. If you want to share the mod, share the script instead.
 
@@ -108,7 +118,9 @@ The finished zip contains the full game. If you want to share the mod, share the
 
 **The retail game listens for a code.** The main menu and the pause menu both have an invisible item. It follows the keys you press and compares them with a list of seven. When all seven are right, it adds CHEATS to the menu. The code is tied to number keys, not to the direction pad.
 
-**The cheat menu knows 16 entries.** The preview offers 4 of them in a race and retail offers 4. Both have one more, for money, that only appears outside a race. The rest have a name and working code in both versions, but nothing puts them in the menu.
+**The cheat menu knows 16 entries.** In a race, the menu in the preview has 4 of them and the one in retail also has 4. Both have one more, for money, that only appears outside a race. The rest have a name and working code in both versions, but nothing puts them in the menu.
+
+**The preview has the menu, but no way to open it.** The routine that adds CHEATS to the pause menu is in the program. Nothing was found that uses it.
 
 **One entry has no name.** The text of number 5 is empty in both versions. Its switch stops the game from driving the other cars, so this patch calls it Freeze Opponents.
 
@@ -124,9 +136,11 @@ Retail 2.0.194 uses ECP, Nokia's extra copy protection. The game checks its own 
 
 Changing the retail program would mean removing that protection first. This project does not do that, and the key code does not need it.
 
-The preview does not have ECP.
+The preview contains parts of ECP and one of its files, but it accepts a changed program.
 
 ## How the patch works
+
+**CHEATS is added with the game's own routine,** just before Exit game.
 
 **The game's own menu is used.** The new code runs at the end of the routine that builds the cheat menu. It creates the missing entries the same way the game creates its own, with the texts and the actions that are already there.
 
@@ -149,6 +163,7 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 - All 15 entries appear and can be used.
 - The switches show ON and OFF, and FPS, latency, AI errors, Camera Front, Hide HUD and Freeze Opponents do what they say.
 - Win Race, Unlock Arcade Categories and Raise Cop Level work.
+- The original preview was also run: it has no CHEATS, and the retail key code does nothing there.
 
 **Not tested:**
 
@@ -164,11 +179,10 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 | `6rbc.app` | Size | SHA-256 |
 |---|---|---|
 | Retail 2.0.194 | 1,616,972 | `ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6` |
-| Preview 2.0.157, patched | 1,471,552 | `dd0efd48cb3de2c8e98e410ecbe64b43156db3c195c1c8a26d34735ddc07bb8f` |
+| Preview 2.0.157, original | 1,471,248 | `aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3` |
+| Preview 2.0.157, patched | 1,471,568 | `29a3cab18808f6c8afcea99fd64c1f72b9171d2cb585039d2e765ffea17ed1d3` |
 
-An earlier research copy of the preview had three instructions removed, so that FPS and AI errors were always on. The script accepts that copy, puts the three instructions back and continues. A dump without those changes gives the same result.
-
-That research copy was the only one available. The script was also tested with the three instructions put back by hand, but not with an independent dump of the preview.
+The script also accepts RazvanG's earlier research copy, which had CHEATS in the pause menu and FPS and AI errors always on. It is turned back into the original first, so the result is the same.
 
 ### Format of the program
 
@@ -180,12 +194,13 @@ Bytes are in file order.
 
 | Address | Offset | Before | After | Purpose |
 |---|---|---|---|---|
+| `0x100ADEA0` | `0x0ADF1C` | `d27e00eb` | `0ece02eb` | Pause menu: add CHEATS before Exit game |
 | `0x100AC4C0` | `0x0AC53C` | `040398e5` | `3ad402ea` | End of the cheat menu: add the new entries |
 | `0x100EADD8` | `0x0EAE54` | `64119ce5` | `39da01eb` | Entry 5: use the new text |
 
 ### New code in the preview
 
-304 bytes at `0x101615B0`, right after the original code. The code size, the start of the imports and relocations, and the checksum in the header are adjusted. The ARM source is at the end of the script. The code needs no relocations.
+320 bytes at `0x101615B0`, right after the original code. The code size, the start of the imports and relocations, and the checksum in the header are adjusted. The ARM source is at the end of the script. The code needs no relocations.
 
 ### Entries of the cheat menu
 
@@ -228,7 +243,7 @@ The game numbers its keys. The list in the program is 6, 6, 7, 7, 9, 7, 8:
 | Build the cheat menu | `0x100AB020` | `0x100AA3C4` |
 | Text and action of an entry | `0x100EA7BC` | `0x101318DC` |
 | Add CHEATS to a menu | `0x100DB22C` | `0x10121800` |
-| Check the key code | | `0x101233E0` |
+| Check the key code | not found | `0x101233E0` |
 | Switch on or off, with text | `0x100D5350` | `0x1011AC18` |
 
 ### Switches in memory
@@ -250,7 +265,7 @@ Offsets in the main game object. Each switch is one byte, 1 is on.
 
 ## Credits
 
-**RazvanG**: research, development, game dumps and Project ITERUM · [github.com/razvang-dev](https://github.com/razvang-dev)
+**RazvanG**: research, including the first cheat menu in the preview, development, game dumps and Project ITERUM · [github.com/razvang-dev](https://github.com/razvang-dev)
 
 All testing was done in Project ITERUM.
 
