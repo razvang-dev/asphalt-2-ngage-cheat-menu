@@ -101,12 +101,7 @@ You need [Python](https://www.python.org/downloads/) 3.8 or newer and your own d
 
 The script checks the game first and stops if it is another version. Your dump is only read, never changed.
 
-### If the emulator says "incomplete ECP file set"
-
-Project ITERUM v0.51.1 shows this for every dump of this preview, patched or not. The dump is fine: the preview comes with one ECP file, `cwp.dat`, and the emulator expects four. Do not delete `cwp.dat`, the game does not start without it.
-
-- **Windows and Linux:** choose **Card > Enter or read MMC ID** and enter the MMC ID from the name of your dump.
-- **Android:** version 0.51.1 has no setting for this, so the preview does not start there.
+The patched game starts with the automatic card ID of the emulator, so there is nothing to set up.
 
 The finished zip contains the full game. If you want to share the mod, share the script instead.
 
@@ -140,6 +135,10 @@ The preview contains parts of ECP and one of its files, but it accepts a changed
 
 ## How the patch works
 
+**One file gets a new name.** The preview comes with one ECP file, `cwp.dat`, and does not start without it. Project ITERUM up to v0.51.1 expects either all four ECP files or none, and stops with "incomplete ECP file set". This also happens with the original dump. The patch renames the file to `cwx.dat` and changes the name in the program. Its content stays the same.
+
+To run the original dump on Windows or Linux, choose **Card > Enter or read MMC ID** and enter the MMC ID from its name.
+
 **CHEATS is added with the game's own routine,** just before Exit game.
 
 **The game's own menu is used.** The new code runs at the end of the routine that builds the cheat menu. It creates the missing entries the same way the game creates its own, with the texts and the actions that are already there.
@@ -160,6 +159,7 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 
 **Preview, patched:**
 
+- It starts with the automatic card ID in the unchanged emulator.
 - All 15 entries appear and can be used.
 - The switches show ON and OFF, and FPS, latency, AI errors, Camera Front, Hide HUD and Freeze Opponents do what they say.
 - Win Race, Unlock Arcade Categories and Raise Cop Level work.
@@ -180,7 +180,7 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 |---|---|---|
 | Retail 2.0.194 | 1,616,972 | `ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6` |
 | Preview 2.0.157, original | 1,471,248 | `aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3` |
-| Preview 2.0.157, patched | 1,471,568 | `29a3cab18808f6c8afcea99fd64c1f72b9171d2cb585039d2e765ffea17ed1d3` |
+| Preview 2.0.157, patched | 1,471,568 | `d363ef91c67cd83a47246fe3e465b9f49e717d1b1f6cb944a20cc7d1e28a0cf2` |
 
 The script also accepts RazvanG's earlier research copy, which had CHEATS in the pause menu and FPS and AI errors always on. It is turned back into the original first, so the result is the same.
 
@@ -197,6 +197,7 @@ Bytes are in file order.
 | `0x100ADEA0` | `0x0ADF1C` | `d27e00eb` | `0ece02eb` | Pause menu: add CHEATS before Exit game |
 | `0x100AC4C0` | `0x0AC53C` | `040398e5` | `3ad402ea` | End of the cheat menu: add the new entries |
 | `0x100EADD8` | `0x0EAE54` | `64119ce5` | `39da01eb` | Entry 5: use the new text |
+| `0x1015A57C` | `0x15A5F8` | `70002e00` | `78002e00` | File name `E:cwp.dat`: now `E:cwx.dat` |
 
 ### New code in the preview
 

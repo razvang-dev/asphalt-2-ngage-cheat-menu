@@ -15,13 +15,17 @@ import argparse,hashlib,os,struct,sys,zipfile
 
 APP='system/apps/6rbc/6rbc.app'
 CLEAN='aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3'
-RESULT='29a3cab18808f6c8afcea99fd64c1f72b9171d2cb585039d2e765ffea17ed1d3'
+RESULT='d363ef91c67cd83a47246fe3e465b9f49e717d1b1f6cb944a20cc7d1e28a0cf2'
 RETAIL='ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6'
 BASE=0x10000000;CODE=0x7c
+# The preview needs cwp.dat, but Project ITERUM up to v0.51.1 takes this file alone
+# for a broken ECP set and does not start the game. It gets another name.
+MARKER='system/apps/6rbc/cwp.dat'
 PATCHES=[  # address, original instruction, new instruction
     (0x100adea0, 0xeb007ed2, 0xeb02ce0e),  # pause menu: add CHEATS before Exit game
     (0x100ac4c0, 0xe5980304, 0xea02d43a),  # cheat menu: add the new entries
     (0x100eadd8, 0xe59c1164, 0xeb01da39),  # text for Freeze Opponents
+    (0x1015a57c, 0x002e0070, 0x002e0078),  # E:cwp.dat is now E:cwx.dat, see MARKER
 ]
 RESEARCH=[ # address, original instruction, instruction in RazvanG's earlier research copy
     (0x100adea0, 0xeb007ed2, 0xebfdd59a),  # CHEATS
@@ -90,7 +94,10 @@ def main():
     if os.path.abspath(out)==os.path.abspath(src):sys.exit('The output cannot be the dump itself.')
     files=list(dump_files(src));hits=[n for n,_ in files if ('/'+n.lower()).endswith('/'+APP)]
     if len(hits)!=1:sys.exit('There must be exactly one '+APP+' in the dump.')
+    marker=[n for n,_ in files if ('/'+n.lower()).endswith('/'+MARKER)]
     files=[(n,patch(d) if n==hits[0] else d) for n,d in files]
+    if len(marker)!=1:sys.exit('cwp.dat is missing in the dump.')
+    files=[(n[:-5]+('X' if n[-5]=='P' else 'x')+n[-4:] if n==marker[0] else n,d) for n,d in files]
     part=out+'.part'
     try:
         with zipfile.ZipFile(part,'w',zipfile.ZIP_DEFLATED) as z:
