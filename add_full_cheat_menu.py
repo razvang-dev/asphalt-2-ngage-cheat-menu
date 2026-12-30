@@ -15,7 +15,7 @@ import argparse,hashlib,os,struct,sys,zipfile
 
 APP='system/apps/6rbc/6rbc.app'
 CLEAN='aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3'
-RESULT='d363ef91c67cd83a47246fe3e465b9f49e717d1b1f6cb944a20cc7d1e28a0cf2'
+RESULT='3d5aecf18304c39c68a82dc2ccfdb5aca3286a618c4e1f7e58a8dd4701caafc0'
 RETAIL='ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6'
 BASE=0x10000000;CODE=0x7c
 # The preview needs cwp.dat, but Project ITERUM up to v0.51.1 takes this file alone
@@ -24,7 +24,7 @@ MARKER='system/apps/6rbc/cwp.dat'
 PATCHES=[  # address, original instruction, new instruction
     (0x100adea0, 0xeb007ed2, 0xeb02ce0e),  # pause menu: add CHEATS before Exit game
     (0x100ac4c0, 0xe5980304, 0xea02d43a),  # cheat menu: add the new entries
-    (0x100eadd8, 0xe59c1164, 0xeb01da39),  # text for Freeze Opponents
+    (0x100eadd8, 0xe59c1164, 0xeb01da39),  # text for Freeze Cars
     (0x1015a57c, 0x002e0070, 0x002e0078),  # E:cwp.dat is now E:cwx.dat, see MARKER
 ]
 RESEARCH=[ # address, original instruction, instruction in RazvanG's earlier research copy
@@ -43,7 +43,7 @@ f0412de928d04de28f71fdeb0010a0e338e1fdeb0070a0e10040a0e3e0608fe20460d6e7ff0056e3
 9218fceb005050e21b00000a18008de297108fe204208de2b04cfeeb0130a0e300308de50500a0e118108de2042398e50030
 a0e39d21fbeb0050a0e118009de5000050e3a018fc1b00c395e50500a0e108108de20020a0e30130a0e340c09ce50fe0a0e1
 1cff2fe1006085e50630a0e3883285e51c3098e57c3285e508009de5000050e39018fc1b014084e2c9ffffea28d08de2f041
-bde8040398e5832bfdea01030405060708090a0b0eff0000000000108fe21eff2fe1465245455a45204f50504f4e454e5453
+bde8040398e5832bfdea01030405060708090a0b0eff0000000000108fe21eff2fe1467265657a6520436172730000000000
 0000000007402de9d0e6fdeb0740bde8bfb0fdea
 ''')
 
@@ -188,7 +188,7 @@ if __name__=='__main__':main()
 # freeze_text:                  @ called instead of the empty text
 #  adr r1, freeze
 #  bx lr
-# freeze: .asciz "FREEZE OPPONENTS"
+# freeze: .asciz "Freeze Cars"
 # pause_menu:                   @ called instead of the routine that adds Exit game
 #  push {r0, r1, r2, lr}
 #  bl #0x100db22c               @ add CHEATS

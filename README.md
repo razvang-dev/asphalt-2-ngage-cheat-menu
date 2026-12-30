@@ -66,7 +66,7 @@ The original preview does not show CHEATS, and no key code was found in it. The 
 | Unlock Challenges | on / off | yes | Meant to open the challenges |
 | Win All Arcade Categories | action | yes | Marks all 11 arcade categories as won |
 | Win All Championships | action | yes | Marks all 62 championships as won |
-| Freeze Opponents | on / off | yes | The other cars stop driving |
+| Freeze Cars | on / off | yes | The other cars stop driving |
 | Show Vehicle Coordinates | on / off | yes | Position of your car, near the bottom of the screen |
 | Show FPS | on / off | yes | Speed readouts in the top left corner |
 | Camera Front | on / off | yes | Low view over the hood |
@@ -117,7 +117,7 @@ The finished zip contains the full game. If you want to share the mod, share the
 
 **The preview has the menu, but no way to open it.** The routine that adds CHEATS to the pause menu is in the program. Nothing was found that uses it.
 
-**One entry has no name.** The text of number 5 is empty in both versions. Its switch stops the game from driving the other cars, so this patch calls it Freeze Opponents.
+**One entry has no name.** The text of number 5 is empty in both versions. Its switch stops the game from driving the other cars. The first [Asphalt: Urban GT](https://github.com/razvang-dev/asphalt-1-ngage-cheat-menu) for the N-Gage has the missing name in the same place of its text table: Freeze Cars. This patch uses it.
 
 **Retail still has all the debug switches.** They were turned on in the memory of the emulator, and FPS, latency, AI errors, coordinates and Hide HUD all work. Retail just has no menu entry for them.
 
@@ -161,7 +161,7 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 
 - It starts with the automatic card ID in the unchanged emulator.
 - All 15 entries appear and can be used.
-- The switches show ON and OFF, and FPS, latency, AI errors, Camera Front, Hide HUD and Freeze Opponents do what they say.
+- The switches show ON and OFF, and FPS, latency, AI errors, Camera Front, Hide HUD and Freeze Cars do what they say.
 - Win Race, Unlock Arcade Categories and Raise Cop Level work.
 - The original preview was also run: it has no CHEATS, and the retail key code does nothing there.
 
@@ -180,7 +180,7 @@ All tests ran in Project ITERUM v0.51.1 for Linux, as an N-Gage QD (RH-29) with 
 |---|---|---|
 | Retail 2.0.194 | 1,616,972 | `ca16099be2d1e2292d5ab79a214f8bdaa3baef99d06ae880111464f16684eca6` |
 | Preview 2.0.157, original | 1,471,248 | `aa9c88194d1012aa3e0c50dc84cc6e5b87e472112f009cb620ad1603312b53b3` |
-| Preview 2.0.157, patched | 1,471,568 | `d363ef91c67cd83a47246fe3e465b9f49e717d1b1f6cb944a20cc7d1e28a0cf2` |
+| Preview 2.0.157, patched | 1,471,568 | `3d5aecf18304c39c68a82dc2ccfdb5aca3286a618c4e1f7e58a8dd4701caafc0` |
 
 The script also accepts RazvanG's earlier research copy, which had CHEATS in the pause menu and FPS and AI errors always on. It is turned back into the original first, so the result is the same.
 
@@ -214,7 +214,7 @@ The numbers are the same in both versions.
 | 2 | Unlock Arcade | in the menu | in the menu |
 | 3 | Win All Arcade Categories | patch | hidden |
 | 4 | Win All Championships | patch | hidden |
-| 5 | no name (Freeze Opponents) | patch | hidden |
+| 5 | no name (Freeze Cars) | patch | hidden |
 | 6 | Show Vehicle Coordinates | patch | hidden |
 | 7 | Show FPS | patch | hidden |
 | 8 | Camera Front | patch | hidden |
@@ -254,7 +254,7 @@ Offsets in the main game object. Each switch is one byte, 1 is on.
 | Switch | Preview | Retail |
 |---|---|---|
 | Autopilot | `0x124E4` | `0xE3D4` |
-| Freeze Opponents | `0x124E5` | `0xE3D5` |
+| Freeze Cars | `0x124E5` | `0xE3D5` |
 | Show Vehicle Coordinates | `0x124E6` | `0xE3D6` |
 | Show FPS | `0x124E7` | `0xE3D7` |
 | Camera Front | `0x124E8` | `0xE3D8` |
